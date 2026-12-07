@@ -1,0 +1,206 @@
+
+<!-- Navigation -->
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <a routerLink="/">🏠 Accueil</a>
+    </li>
+
+    <li class="breadcrumb-item active" aria-current="page">
+      Météo pour {{ cityName }}
+    </li>
+  </ol>
+</nav>
+
+<!-- Configuration OpenWeatherMap -->
+<div class="card shadow-sm mt-4 mb-4">
+  <div class="card-body">
+
+    <h2 class="h5">Configuration OpenWeatherMap</h2>
+
+    <label for="apiKey" class="form-label">
+      Clé API personnelle
+    </label>
+
+    <input
+      id="apiKey"
+      type="password"
+      name="apiKey"
+      class="form-control mb-3"
+      [(ngModel)]="apiKey"
+      autocomplete="off"
+      placeholder="Saisir votre clé API"
+    />
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      [disabled]="loading"
+      (click)="getMeteo()">
+      Afficher la météo
+    </button>
+
+  </div>
+</div>
+
+<!-- Chargement -->
+<div *ngIf="loading" class="alert alert-info">
+  Chargement de la météo...
+</div>
+
+<!-- Message d'erreur -->
+<div *ngIf="message" class="alert alert-danger">
+  {{ message }}
+</div>
+
+<!-- Météo actuelle -->
+<div *ngIf="meteo" class="card shadow-sm weather-card">
+
+  <div class="card-header">
+    <strong>{{ meteo.name }}</strong>
+    —
+    {{ formatCityTime(meteo.dt) }}
+  </div>
+
+  <!-- Carte OpenStreetMap -->
+  <iframe
+    *ngIf="mapUrl"
+    [src]="mapUrl"
+    class="weather-map"
+    title="Carte OpenStreetMap"
+    loading="lazy">
+  </iframe>
+
+  <div class="card-body text-center">
+
+    <!-- Icône météo -->
+    <i
+      class="wi weather-icon"
+      [ngClass]="weatherIconClass">
+    </i>
+
+    <!-- Température -->
+    <h2 class="display-5 mt-3">
+      {{ meteo.main.temp | number:'1.0-1' }} °C
+    </h2>
+
+    <p class="text-capitalize">
+      {{ meteo.weather[0].description }}
+    </p>
+
+  </div>
+
+  <!-- Informations météorologiques -->
+  <ul class="list-group list-group-flush">
+
+    <li class="list-group-item">
+      <i class="wi wi-cloud"></i>
+      Nuages : {{ meteo.clouds.all }} %
+    </li>
+
+    <li class="list-group-item">
+      <i class="wi wi-humidity"></i>
+      Humidité : {{ meteo.main.humidity }} %
+    </li>
+
+    <li class="list-group-item">
+      <i class="wi wi-strong-wind"></i>
+      Vent :
+      {{ meteo.wind.speed * 3.6 | number:'1.0-1' }} km/h
+    </li>
+
+    <li class="list-group-item">
+      <i class="wi wi-sunrise"></i>
+      Lever du soleil :
+      {{ formatCityTime(meteo.sys.sunrise) }}
+    </li>
+
+    <li class="list-group-item">
+      <i class="wi wi-sunset"></i>
+      Coucher du soleil :
+      {{ formatCityTime(meteo.sys.sunset) }}
+    </li>
+
+  </ul>
+
+</div>
+
+<!-- Prévisions météo sur 5 jours -->
+<div class="mt-4 mb-4" *ngIf="forecastDays.length > 0">
+
+  <h3 class="h4 mb-3">
+    📅 Prévisions météo sur 5 jours
+  </h3>
+
+  <div class="row g-3">
+
+    <div
+      class="col-md-4 col-lg"
+      *ngFor="let day of forecastDays">
+
+      <div class="card h-100 shadow-sm text-center">
+
+        <div class="card-body">
+
+          <!-- Date -->
+          <h4 class="h6 text-capitalize">
+            {{ formatForecastDate(day.date) }}
+          </h4>
+
+          <!-- Icône météo -->
+          <img
+            [src]="'https://openweathermap.org/img/wn/' + day.icon + '@2x.png'"
+            alt="Icône météo"
+            width="70"
+            height="70"
+          />
+
+          <!-- Température -->
+          <h5>
+            {{ day.temp | number:'1.0-1' }} °C
+          </h5>
+
+          <!-- Description -->
+          <p class="text-capitalize small">
+            {{ day.description }}
+          </p>
+
+          <!-- Humidité -->
+          <p class="text-muted small mb-1">
+            Humidité : {{ day.humidity }} %
+          </p>
+
+          <!-- Heure -->
+          <small class="text-muted">
+            Prévision à {{ day.hour }}
+          </small>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Erreur lors de la récupération des prévisions -->
+<div
+  class="alert alert-warning mt-3"
+  *ngIf="forecastMessage">
+
+  {{ forecastMessage }}
+
+</div>
+
+<!-- Réponse JSON complète de l'API -->
+<div *ngIf="meteo" class="mt-4 mb-5">
+
+  <h3 class="h5">
+    Réponse JSON de l'API OpenWeatherMap
+  </h3>
+
+  <pre class="bg-light p-3 rounded">{{ meteo | json }}</pre>
+
+</div>

@@ -1,0 +1,95 @@
+
+<div class="card shadow-sm mt-4">
+  <div class="card-body">
+
+    <h2 class="h5 mb-3">Rechercher une ville</h2>
+
+    <form (ngSubmit)="onSubmit()">
+
+      <div class="input-group">
+        <input
+          type="search"
+          placeholder="Ville..."
+          id="name"
+          name="name"
+          class="form-control"
+          required
+          minlength="3"
+          [(ngModel)]="city.name"
+          #name="ngModel"
+        />
+
+        <button
+          class="btn btn-primary"
+          type="submit"
+          [disabled]="name.invalid">
+          Go!
+        </button>
+      </div>
+
+      <small *ngIf="city.name" class="text-muted">
+        {{ city.name.length }} caractères
+      </small>
+
+      <div
+        *ngIf="name.invalid && (name.dirty || name.touched)"
+        class="alert alert-danger mt-2">
+
+        <div *ngIf="name.errors?.['required']">
+          La saisie de la ville est obligatoire.
+        </div>
+
+        <div *ngIf="name.errors?.['minlength']">
+          La ville doit contenir au moins 3 caractères.
+        </div>
+      </div>
+
+    </form>
+
+    <hr>
+
+    <h4>Liste des villes ({{ cityList.length }})</h4>
+
+    <ul class="list-group" *ngIf="cityList.length > 0">
+
+      <li
+        *ngFor="let city of cityList"
+        class="list-group-item d-flex justify-content-between align-items-center">
+
+        
+      <a [routerLink]="['/meteo', city.name]"
+        class="text-decoration-none flex-grow-1">
+        {{ city.name }}
+        </a>
+
+
+        <button
+          type="button"
+          class="btn btn-secondary btn-sm"
+          (click)="remove(city)"
+          title="Supprimer de la liste">
+          &times;
+        </button>
+
+      </li>
+
+    </ul>
+
+    <div
+      class="alert alert-primary mt-3"
+      *ngIf="cityList.length === 0">
+
+      Aucune ville saisie !
+
+    </div>
+
+    <hr>
+
+    <p>
+      Contenu JSON de <strong>cityList</strong> :
+    </p>
+
+    <pre>{{ cityList | json }}</pre>
+
+  </div>
+</div>
